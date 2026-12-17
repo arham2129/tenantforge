@@ -11,7 +11,7 @@ From the tenantforge folder in PowerShell:
 .\.venv\Scripts\python.exe -m app.run
 ```
 
-Open http://127.0.0.1:8000. Register with a password of at least 12 characters. Open the latest matching text file in .local/dev/mail and paste the last line into the security code field. Existing password accounts also verify on next sign-in. Create an organization, then select Team to issue a code for a second email. Share it privately. Use a separate browser profile to register the invited address and verify their email, then enter the invitation code under Join your team. Existing users select Create or join workspace from the workspace menu. Submit a request, refresh as the owner and approve it.
+Open http://127.0.0.1:8000. Select **Get started** to register with a password of at least 12 characters. Open the latest matching text file in .local/dev/mail and paste the last line into the security code field. Existing password accounts also verify on next sign-in. Create an organization, then select Team to issue a code for a second email. Share it privately. Use a separate browser profile to register the invited address and verify their email, then enter the invitation code under Join your team. Existing users select Create or join workspace from the workspace menu. Submit a request, refresh as the owner and approve it.
 
 Press Ctrl+C to stop the API. Run **.venv/Scripts/python.exe -m scripts.localpg stop** to stop the database. The private cluster and passwords persist under .local. Keep this directory private and out of source control. SQLite demo rows are not imported.
 
@@ -50,7 +50,7 @@ Remove-Item Env:TF_TEST
 
 The 17 tests cover previous tenant boundaries, roles, concurrent decisions, stored password hashes, expiry, verification, recovery, rate limiting, policy snapshots, sequential review, decline, preferences, personal notifications, retry scheduling, stale reminders, signed OpenID Connect tokens, callback replay and simulated SMTP. Two dependency warnings concern the future transition from httpx to httpx2.
 
-The browser suite drives three separate Chrome profiles through local mailbox verification, workspace creation, emailed invitations, policy publication, two review stages, preferences, password reset and sign-in. It checks horizontal overflow and runs axe-core on sign-in, desktop requests, mobile requests mobile notifications, billing and desktop and mobile operations. A clean automated scan does not establish full WCAG compliance. Chrome is the tested browser.
+The browser suite drives three separate Chrome profiles through local mailbox verification, workspace creation, emailed invitations, policy publication, two review stages, preferences, password reset and sign-in. It also exercises the public demo, a decline, prior reviewer attribution and dark theme persistence. It checks horizontal overflow and runs axe-core at widths from 320 to 1440 pixels across the landing page, sign-in, queue, drawer, notifications, billing and operations. A clean automated scan does not establish full WCAG compliance. Chrome is the tested browser.
 
 ## Review rules
 

@@ -6,7 +6,15 @@ TenantForge helps teams approve project budgets across separate workspaces. Each
 
 ![Owner queue with a two-stage review and a completed request](docs/requests.png)
 
+[Landing page](docs/landing.png) · [Review drawer](docs/detail.png) · [Dark theme](docs/dark.png) · [Mobile queue](docs/mobile.png)
+
 ## Try a review
+
+After [local setup](#local-setup), open the home page and select **Try a review**. Open **Platform migration**, review the $12,400 proposal and approve or decline it. **Reset demo** restores the sample queue. This works without an account and writes no decisions to the database.
+
+![Review drawer showing the prior decision and remaining approval](docs/detail.png)
+
+### Run the full workflow with three accounts
 
 1. Create a workspace and invite a member and an admin.
 2. As owner, set the two-step threshold to $500 under **Workflows**.
