@@ -21,3 +21,6 @@ test-results/
 .DS_Store
 .vscode/
 .idea/
+ops/cdk.out/
+cdk.out/
+cdk.context.json

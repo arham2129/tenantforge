@@ -1,0 +1,43 @@
+name: Verify TenantForge
+on: [push, pull_request, workflow_call]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: tenantforge_test
+          POSTGRES_PASSWORD: ephemeral-ci
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TF_TEST: "1"
+      MIGRATION_URL: postgresql+psycopg://postgres:ephemeral-ci@localhost:5432/tenantforge_test
+      DATABASE_URL: postgresql+psycopg://tf_app:test-only@localhost:5432/tenantforge_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: pip install -r requirements.txt ruff
+      - run: ruff check --select E9,F63,F7,F82 .
+      - run: |
+          PGPASSWORD=ephemeral-ci psql -h localhost -U postgres -d tenantforge_test -v ON_ERROR_STOP=1 -c "create role tf_app login nosuperuser nobypassrls password 'test-only'"
+          python -m alembic upgrade head
+          python -m alembic downgrade 002
+          python -m alembic upgrade head
+          python -m pytest -q
+          python restore_drill.py
+      - run: npm ci && npm run build
+      - run: python check_browser.py
+      - run: npm ci && npm test
+        working-directory: ops
+      - run: docker build -t tenantforge:ci .
+      - run: npm audit --omit=dev --audit-level=high

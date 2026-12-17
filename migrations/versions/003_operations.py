@@ -35,4 +35,3 @@ def upgrade():
 def downgrade():
     op.execute("""DROP POLICY maintenance ON notices; DROP POLICY age_out ON notices; DROP INDEX notice_age;
  REVOKE DELETE ON notices FROM tf_app; DROP TABLE receipts,metering,accounts;""")
-
