@@ -27,6 +27,7 @@ export type Workspace = {
     budget: number;
     steps: number;
     stage: number;
+    decisions?: { name: string; at: string }[] | null;
     first_reviewer: number | null;
     rationale: string;
     status: string;

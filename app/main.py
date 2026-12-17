@@ -472,7 +472,18 @@ def workspace(org: int, req: Request):
             ).scalar(),
             "projects": rows(
                 db,
-                "select p.*,u.name from projects p join users u on u.id=p.creator_id where org_id=:o order by p.id desc",
+                """select p.*, u.name, history.decisions
+                   from projects p join users u on u.id=p.creator_id
+                   left join (
+                       select e.org_id, e.project_id,
+                              json_agg(json_build_object('name', reviewer.name,
+                                  'at', e.created_at) order by e.id) as decisions
+                       from events e join users reviewer on reviewer.id=e.actor_id
+                       where e.org_id=:o and e.action in
+                         ('approved the first step for','approved','declined')
+                       group by e.org_id, e.project_id
+                   ) history on history.org_id=p.org_id and history.project_id=p.id
+                   where p.org_id=:o order by p.id desc""",
                 o=org,
             ),
             "events": rows(

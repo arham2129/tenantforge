@@ -77,7 +77,9 @@ try:
         browser = pw.chromium.launch(channel="chrome", args=["--no-proxy-server"])
 
         def create(name, width):
-            page = browser.new_page(viewport={"width": width, "height": 850})
+            page = browser.new_page(
+                reduced_motion="reduce", viewport={"width": width, "height": 850}
+            )
             page.on("response", lambda r: print(r.status, r.url, flush=True))
             page.on(
                 "pageerror", lambda e: (print(e, flush=True), errors.append(str(e)))
@@ -85,8 +87,18 @@ try:
             page.set_default_timeout(20000)
             page.goto(origin)
             if name == "Maya Chen":
+                page.locator(".hero").wait_for()
+                audit(page, "landing")
+                btn(page, "Platform migration")
+                btn(page, "Approve Platform migration")
+                expect(page.get_by_role("status")).to_contain_text("approved")
+                btn(page, "Reset demo")
+                btn(page, "Sign in")
                 audit(page, "login")
-            btn(page, "Create account")
+                btn(page, "Create account")
+            else:
+                audit(page, "landing-" + str(width))
+                btn(page, "Get started")
             page.get_by_label("Full name").fill(name)
             email = secrets.token_hex(8) + "@example.com"
             page.get_by_label("Email").fill(email)
@@ -117,49 +129,72 @@ try:
             assert response.value.ok, response.value.text()
             page.get_by_role("heading", name="Project requests").wait_for()
         btn(a, "Workflows")
-        a.get_by_label("Two-step threshold").fill("500")
+        a.get_by_label("Two-step threshold").fill("5000")
         btn(a, "Publish policy")
         a.get_by_text("Policy published").wait_for()
 
-        for title, budget, why in [
+        for author, title, budget, why in [
+            (c, "Studio offsite", 1650, "Reserve a space for the annual planning day."),
+            (b, "New hire equipment", 3200, "Equip two designers joining next week."),
             (
+                c,
                 "Research library",
-                120,
+                2150,
                 "Organize customer interviews and usability notes.",
             ),
             (
+                b,
                 "Accessibility review",
-                380,
+                3800,
                 "Test keyboard navigation across the checkout flow.",
             ),
             (
+                b,
                 "Analytics refresh",
-                1800,
+                12400,
                 "Replace manual weekly exports with a retention dashboard.",
             ),
         ]:
-            btn(b, "New request")
-            b.get_by_label("Project title").fill(title)
-            b.get_by_label("Budget (USD)").fill(str(budget))
-            b.get_by_label("Why is this needed?").fill(why)
-            btn(b, "Submit request")
-            b.get_by_role("heading", name=title).wait_for()
+            btn(author, "New request")
+            author.get_by_label("Project title").fill(title)
+            author.get_by_label("Budget (USD)").fill(str(budget))
+            author.get_by_label("Why is this needed?").fill(why)
+            btn(author, "Submit request")
+            author.get_by_role("heading", name=title).wait_for()
         refresh(c)
         c.get_by_label("Filter requests").select_option("Needs my review")
 
         def approve(page, title):
-            page.locator("article").filter(has_text=title).get_by_role(
-                "button", name="Approve"
-            ).click()
+            btn(page, title)
+            btn(page, "Approve " + title)
             btn(page, "Confirm approval")
-            page.get_by_text("Decision recorded").wait_for()
+            expect(page.get_by_role("status")).to_contain_text(title)
 
         approve(c, "Analytics refresh")
         btn(a, "Requests")
         refresh(a)
-        a.get_by_text("Step 2 of 2", exact=False).wait_for()
+        a.get_by_text("Owner review", exact=True).wait_for()
         approve(a, "Research library")
-        audit(a, "desktop-c")
+        btn(a, "Studio offsite")
+        btn(a, "Decline Studio offsite")
+        btn(a, "Confirm decline")
+        expect(a.get_by_role("status")).to_contain_text("Declined")
+        refresh(a)
+        a.mouse.move(0, 0)
+        audit(a, "requests")
+        btn(a, "Analytics refresh")
+        expect(a.locator(".reviewer")).to_contain_text("Nora Hall")
+        audit(a, "detail")
+        a.keyboard.press("Escape")
+        btn(a, "Use dark theme")
+        a.reload()
+        a.locator(".request").first.wait_for()
+        expect(a.locator("html")).to_have_attribute("data-theme", "dark")
+        audit(a, "dark")
+        for width in [320, 768, 1024, 1440]:
+            a.set_viewport_size({"width": width, "height": 850})
+            audit(a, "queue-" + str(width))
+        btn(a, "Use light theme")
         approve(a, "Analytics refresh")
         btn(a, "Billing")
         a.get_by_text("Free plan").wait_for()

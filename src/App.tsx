@@ -1,20 +1,14 @@
 import { useEffect, useState, FormEvent } from "react";
-import { Layers, LogOut } from "lucide-react";
+import { LogOut, ArrowLeft } from "lucide-react";
 import { api, Profile } from "./api";
 import Board from "./Board";
 
-export function Brand() {
-  return (
-    <strong className="brand">
-      <Layers size={28} strokeWidth={2.5} />
-      TenantForge
-    </strong>
-  );
-}
+import { Brand, Blueprint, Theme } from "./Identity";
+import Landing from "./Landing";
 export default function App() {
   const [me, set] = useState<Profile>(),
     [oid, select] = useState(0),
-    [mode, go] = useState("login"),
+    [mode, go] = useState("home"),
     [error, fail] = useState(""),
     [busy, lock] = useState(true);
   const [options, configure] = useState({ local: false, sso: false }),
@@ -45,6 +39,7 @@ export default function App() {
   }, []);
   function change(m: string) {
     go(m);
+    window.scrollTo(0, 0);
     fail("");
     info("");
   }
@@ -114,11 +109,24 @@ export default function App() {
         }
       />
     );
+  if (!me && mode === "home")
+    return busy ? (
+      <main className="loading">
+        <Brand />
+        Loading workspace…
+      </main>
+    ) : (
+      <Landing enter={change} />
+    );
   const register = mode === "register";
   return (
     <main className="gate">
       <section className="intro">
-        <Brand />
+        <div className="line">
+          <Brand />
+          <Theme />
+        </div>
+        <Blueprint />
         <div>
           <h1>{me ? "Find your team." : "A clear path to approval."}</h1>
           <p>
@@ -127,7 +135,14 @@ export default function App() {
               : "Send project requests to the right people and follow each decision from submission to sign-off."}
           </p>
         </div>
-        {me ? signout : <span>Project approvals</span>}
+        {me ? (
+          signout
+        ) : (
+          <button className="quiet" onClick={() => change("home")}>
+            <ArrowLeft />
+            Back to overview
+          </button>
+        )}
       </section>
       <section className="entry">
         {alert}
