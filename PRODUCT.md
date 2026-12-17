@@ -10,7 +10,7 @@ Help a reviewer answer three questions before committing funds. Which workspace 
 Precise, calm and direct. Use the words people use when discussing a budget. Pair a named decision with the project and amount.
 
 ## Design principles
-- Persuade on the public page. Let visitors make a reversible sample decision before registration. Keep all sample changes local.
+- Persuade on the public page. Let visitors change a sample budget, follow the approval route and make a reversible decision before registration. Keep all sample changes local.
 - Operate inside the workspace. Show totals for the whole queue and scope review actions to the current account.
 - Protect decisions. Name the project in the confirmation and show the outcome or remaining step afterward.
 - Keep the workflow usable with a keyboard, narrow viewport or reduced motion. Use labels and symbols alongside color.

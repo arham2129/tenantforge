@@ -4,13 +4,15 @@
 
 TenantForge helps teams approve project budgets across separate workspaces. Each request keeps the review rules that applied when it was submitted, so a policy change never moves the goalposts for an in-flight decision.
 
+![TenantForge railway poster for project approvals](docs/social-preview.jpg)
+
 ![Owner queue with a two-stage review and a completed request](docs/requests.png)
 
 [Landing page](docs/landing.png) · [Review drawer](docs/detail.png) · [Dark theme](docs/dark.png) · [Mobile queue](docs/mobile.png)
 
 ## Try a review
 
-After [local setup](#local-setup), open the home page and select **Try a review**. Open **Platform migration**, review the $12,400 proposal and approve or decline it. **Reset demo** restores the sample queue. This works without an account and writes no decisions to the database.
+After [local setup](#local-setup), open the home page and select **How it works** or scroll to **Choose a budget**. Compare a $2,400 request with a $12,400 request under the sample $5,000 threshold. Open **Platform migration** in the queue and approve or decline it as the owner. **Reset demo** restores the sample queue. This works without an account and writes no decisions to the database.
 
 ![Review drawer showing the prior decision and remaining approval](docs/detail.png)
 
