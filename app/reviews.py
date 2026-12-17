@@ -1,5 +1,5 @@
 from sqlalchemy import text
-from delivery import enqueue
+from app.delivery import enqueue
 
 
 def reviewers(db, p):

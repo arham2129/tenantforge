@@ -1,14 +1,15 @@
-import os, time, secrets
+import secrets
+import time
 from unittest.mock import MagicMock
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import parse_qs, urlparse
 
-os.environ["TF_TEST"] = "1"
-import main, delivery
-from fastapi.testclient import TestClient
 from fastapi import FastAPI
-from starlette.middleware.sessions import SessionMiddleware
+from fastapi.testclient import TestClient
 from joserfc import jwt
 from joserfc.jwk import RSAKey
+from starlette.middleware.sessions import SessionMiddleware
+
+from app import delivery, main
 
 
 def test_provider_flow(monkeypatch):

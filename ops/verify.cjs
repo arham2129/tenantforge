@@ -14,9 +14,10 @@ for (const a of assets) {
   for (const path of [
     "src/App.tsx",
     "migrations/versions/003_operations.py",
-    "bootstrap.py",
-    "billing.py",
-    "worker.py",
+    "app/bootstrap.py",
+    "app/billing.py",
+    "app/main.py",
+    "app/worker.py",
   ])
     assert(files.includes(path), path);
   assert(

@@ -2,7 +2,7 @@
 
 import os, secrets, subprocess, sys
 from sqlalchemy.engine import make_url
-from settings import url
+from app.settings import url
 import psycopg
 from psycopg import sql
 

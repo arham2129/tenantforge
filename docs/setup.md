@@ -7,13 +7,13 @@ A multi-organization project review application. React + TypeScript, FastAPI, Po
 From the tenantforge folder in PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe localpg.py
-.\.venv\Scripts\python.exe run.py
+.\.venv\Scripts\python.exe -m scripts.localpg
+.\.venv\Scripts\python.exe -m app.run
 ```
 
 Open http://127.0.0.1:8000. Register with a password of at least 12 characters. Open the latest matching text file in .local/dev/mail and paste the last line into the security code field. Existing password accounts also verify on next sign-in. Create an organization, then select Team to issue a code for a second email. Share it privately. Use a separate browser profile to register the invited address and verify their email, then enter the invitation code under Join your team. Existing users select Create or join workspace from the workspace menu. Submit a request, refresh as the owner and approve it.
 
-Press Ctrl+C to stop the API. Run **.venv/Scripts/python.exe localpg.py stop** to stop the database. The private cluster and passwords persist under .local. Keep this directory private and out of source control. SQLite demo rows are not imported.
+Press Ctrl+C to stop the API. Run **.venv/Scripts/python.exe -m scripts.localpg stop** to stop the database. The private cluster and passwords persist under .local. Keep this directory private and out of source control. SQLite demo rows are not imported.
 
 ## Fresh Windows x64 checkout
 
@@ -25,13 +25,13 @@ uv pip install -r requirements.txt
 npm.cmd ci
 npm.cmd install --no-save --ignore-scripts --package-lock=false @embedded-postgres/windows-x64@17.12.0-beta.19
 $py = ".venv/Scripts/python.exe"
-& $py localpg.py
+& $py -m scripts.localpg
 & $py -m alembic upgrade head
 npm.cmd run build
-& $py run.py
+& $py -m app.run
 ```
 
-Local PostgreSQL listens on 127.0.0.1 port 55437. For external PostgreSQL, skip localpg.py, provision a dedicated database and a separate login tf_app without ownership, superuser or BYPASSRLS. Set DATABASE_URL to the tf_app SQLAlchemy postgresql+psycopg URL and MIGRATION_URL to the schema owner URL for Alembic only. Keep migration credentials away from deployed API processes. Run migrations before serving. For development, start uvicorn main:app on port 8000 and npm run dev separately.
+Local PostgreSQL listens on 127.0.0.1 port 55437. For external PostgreSQL, skip the local database helper, provision a dedicated database and a separate login tf_app without ownership, superuser or BYPASSRLS. Set DATABASE_URL to the tf_app SQLAlchemy postgresql+psycopg URL and MIGRATION_URL to the schema owner URL for Alembic only. Keep migration credentials away from deployed API processes. Run migrations before serving. For development, start uvicorn app.main:app on port 8000 and npm run dev separately.
 
 ## Tests
 
@@ -41,16 +41,16 @@ Use the local cluster with DATABASE_URL and MIGRATION_URL unset. Browser automat
 $py = ".venv/Scripts/python.exe"
 $env:TF_TEST = "1"
 & $py -m alembic upgrade head
-& $py -m pytest test_api.py test_c.py test_providers.py -q
-& $py restore_drill.py
-& $py check_browser.py
+& $py -m pytest tests -q
+& $py -m scripts.restore_drill
+& $py -m tests.check_browser
 Remove-Item Env:TF_TEST
 ```
 
 
 The 17 tests cover previous tenant boundaries, roles, concurrent decisions, stored password hashes, expiry, verification, recovery, rate limiting, policy snapshots, sequential review, decline, preferences, personal notifications, retry scheduling, stale reminders, signed OpenID Connect tokens, callback replay and simulated SMTP. Two dependency warnings concern the future transition from httpx to httpx2.
 
-check_browser.py drives three separate Chrome profiles through local mailbox verification, workspace creation, emailed invitations, policy publication, two review stages, preferences, password reset and sign-in. It checks horizontal overflow and runs axe-core on sign-in, desktop requests, mobile requests mobile notifications, billing and desktop and mobile operations. A clean automated scan does not establish full WCAG compliance. Chrome is the tested browser.
+The browser suite drives three separate Chrome profiles through local mailbox verification, workspace creation, emailed invitations, policy publication, two review stages, preferences, password reset and sign-in. It checks horizontal overflow and runs axe-core on sign-in, desktop requests, mobile requests mobile notifications, billing and desktop and mobile operations. A clean automated scan does not establish full WCAG compliance. Chrome is the tested browser.
 
 ## Review rules
 

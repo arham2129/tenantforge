@@ -1,17 +1,25 @@
-import os, secrets, subprocess, sys, time, re
+import os
+import re
+import secrets
+import subprocess
+import sys
+import time
 from pathlib import Path
-from playwright.sync_api import sync_playwright, expect
-from settings import url
+
+from playwright.sync_api import expect, sync_playwright
+
+from app.settings import url
 
 os.environ["TF_TEST"] = "1"
 assert url().endswith("/tenantforge_test")
-import socket, urllib.request
+import socket
+import urllib.request
 
 with socket.socket() as sock:
     sock.bind(("127.0.0.1", 0))
     os.environ["TF_PORT"] = str(sock.getsockname()[1])
 origin = "http://127.0.0.1:" + os.environ["TF_PORT"]
-server = subprocess.Popen([sys.executable, "run.py"], stdout=subprocess.DEVNULL)
+server = subprocess.Popen([sys.executable, "-m", "app.run"], stdout=subprocess.DEVNULL)
 errors = []
 
 

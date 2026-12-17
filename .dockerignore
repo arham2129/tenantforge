@@ -17,7 +17,5 @@ dist
 *.backup
 .ruff_cache
 .pytest_cache
-test*.py
-check_browser.py
-localpg.py
-restore_drill.py
+tests
+scripts

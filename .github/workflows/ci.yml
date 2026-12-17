@@ -34,9 +34,9 @@ jobs:
           python -m alembic downgrade 002
           python -m alembic upgrade head
           python -m pytest -q
-          python restore_drill.py
+          python -m scripts.restore_drill
       - run: npm ci && npm run build
-      - run: python check_browser.py
+      - run: python -m tests.check_browser
       - run: npm ci && npm test
         working-directory: ops
       - run: docker build -t tenantforge:ci .

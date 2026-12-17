@@ -1,7 +1,7 @@
 import asyncio, os
 from sqlalchemy import create_engine
-from settings import url
-from delivery import lifespan_for
+from app.settings import url
+from app.delivery import lifespan_for
 
 
 async def main():

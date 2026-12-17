@@ -7,12 +7,12 @@ from fastapi import FastAPI, Request, Response, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, EmailStr, ConfigDict
 from sqlalchemy import create_engine, text
-from settings import url
-import billing
+from app.settings import url
+from app import billing
 
 engine = create_engine(url(), pool_pre_ping=True)
-from reviews import notify, route, reviewers
-from delivery import enqueue, lifespan_for
+from app.reviews import notify, route, reviewers
+from app.delivery import enqueue, lifespan_for
 
 app = FastAPI(title="TenantForge", lifespan=lifespan_for(engine))
 hasher = PasswordHasher()

@@ -10,9 +10,10 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && useradd --create-home --uid 10001 tenant && mkdir .local && chown tenant .local
-COPY *.py alembic.ini ./
+COPY alembic.ini ./
+COPY app app
 COPY migrations migrations
 COPY --from=ui /web/dist dist
 USER tenant
 EXPOSE 8000
-CMD ["uvicorn","main:app","--host","0.0.0.0","--port","8000","--no-access-log"]
+CMD ["uvicorn","app.main:app","--host","0.0.0.0","--port","8000","--no-access-log"]

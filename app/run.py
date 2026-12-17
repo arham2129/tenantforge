@@ -1,10 +1,10 @@
 from pathlib import Path
 import uvicorn, os
 from fastapi.staticfiles import StaticFiles
-from main import app
+from app.main import app
 
 if __name__ == "__main__":
-    dist = Path(__file__).parent / "dist"
+    dist = Path(__file__).resolve().parents[1] / "dist"
     if not (dist / "index.html").exists():
         raise SystemExit("Run npm ci and npm run build first.")
     app.mount("/", StaticFiles(directory=dist, html=True))

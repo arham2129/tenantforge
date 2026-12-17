@@ -40,10 +40,21 @@ pip install -r requirements.txt
 python -m alembic upgrade head
 npm ci
 npm run build
-python run.py
+python -m app.run
 ```
 
 Open [TenantForge](http://127.0.0.1:8000) or the [API explorer](http://127.0.0.1:8000/docs). Local mode uses no external email or payment service.
+
+## Repository layout
+
+| Directory | Contents |
+| --- | --- |
+| [app/](app/) | FastAPI service, billing, reviews, mail worker and runtime entry points |
+| [src/](src/) | React and TypeScript frontend |
+| [tests/](tests/) | Integration tests, shared fixtures and browser checks |
+| [scripts/](scripts/) | Local PostgreSQL setup and restore drill |
+| [migrations/](migrations/) | Alembic revisions |
+| [ops/](ops/) | AWS CDK infrastructure and deployment checks |
 
 ## Verification and deployment
 
@@ -51,6 +62,11 @@ The test suite covers authentication, cross-tenant access, concurrent approvals,
 
 - [Setup, integration settings and tests](docs/setup.md)
 - [Stripe test billing, AWS staging and rollback](docs/operations.md)
+- [Development roadmap](docs/ROADMAP.md)
 - [Design review](DESIGN.md) · [Billing screen](docs/billing.png) · [Mobile operations](docs/operations.png)
 
 The AWS workflow requires manual dispatch and configured cloud resources. Stripe is restricted to test mode. This repository does not include credentials, database files or private mail.
+
+## License
+
+[MIT](LICENSE) © 2026 Irham Shafi.

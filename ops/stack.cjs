@@ -145,7 +145,7 @@ function service(id, worker) {
   const init = task.addContainer("Migrate", {
     image,
     essential: false,
-    command: ["python", "bootstrap.py"],
+    command: ["python", "-m", "app.bootstrap"],
     logging,
     environment: { PG_HOST: environment.PG_HOST },
     secrets: {
@@ -159,7 +159,7 @@ function service(id, worker) {
     environment: { ...environment, TF_API_ONLY: worker ? "0" : "1" },
     secrets,
     ...(worker
-      ? { command: ["python", "worker.py"] }
+      ? { command: ["python", "-m", "app.worker"] }
       : { portMappings: [{ containerPort: 8000 }] }),
   });
   run.addContainerDependencies({
