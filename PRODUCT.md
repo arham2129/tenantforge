@@ -1,0 +1,1 @@
+TenantForge is an approval workspace for teams. Members submit proposals. Owners manage membership and rules. Reviewers need to see the next action quickly on shared office screens and phones. Prioritize decision accuracy, role clarity and tenant boundaries. Use fictional data in demonstrations.

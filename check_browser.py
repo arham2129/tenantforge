@@ -1,0 +1,161 @@
+import os, secrets, subprocess, sys, time, re
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+from settings import url
+
+os.environ["TF_TEST"] = "1"
+assert url().endswith("/tenantforge_test")
+server = subprocess.Popen([sys.executable, "run.py"], stdout=subprocess.DEVNULL)
+errors = []
+
+
+def code(email, kind):
+    for _ in range(100):
+        for f in sorted(
+            Path(".local/test/mail").glob("*.txt"),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        ):
+            data = f.read_text(encoding="utf8")
+            if email in data and kind in data:
+                return data.splitlines()[-1]
+        time.sleep(0.15)
+    raise AssertionError("No " + kind + " email")
+
+
+def btn(page, text):
+    page.get_by_role("button", name=text, exact=True).click()
+
+
+def audit(page, view):
+    page.evaluate("document.fonts.ready")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    if os.getenv("TF_PREVIEW"):
+        page.screenshot(path="../../work/" + view + ".png", full_page=True)
+    page.evaluate(Path("node_modules/axe-core/axe.min.js").read_text(encoding="utf8"))
+    problems = page.evaluate(
+        "async()=> (await axe.run()).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])"
+    )
+    print(view, problems, flush=True)
+    errors.extend(problems)
+
+
+def refresh(page):
+    with page.expect_response(lambda r: r.url.endswith("/workspace")):
+        btn(page, "Refresh")
+
+
+try:
+    time.sleep(3)
+    assert server.poll() is None
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(channel="chrome")
+
+        def create(name, width):
+            page = browser.new_page(viewport={"width": width, "height": 850})
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.set_default_timeout(6000)
+            page.goto("http://127.0.0.1:8000")
+            if name == "Maya Chen":
+                audit(page, "login")
+            btn(page, "Create account")
+            page.get_by_label("Full name").fill(name)
+            email = secrets.token_hex(8) + "@example.com"
+            page.get_by_label("Email").fill(email)
+            page.get_by_label("Password").fill("local-test-12345")
+            btn(page, "Register")
+            page.get_by_label("Security code").fill(code(email, "verification"))
+            btn(page, "Verify email")
+            page.get_by_label("Organization name").wait_for()
+            return page, email
+
+        a, _ = create("Maya Chen", 1360)
+        b, email = create("Leo Park", 375)
+        c, other = create("Nora Hall", 1080)
+        a.get_by_label("Organization name").fill("Northstar Studio")
+        btn(a, "Create workspace")
+        btn(a, "Team")
+        for page, address, role in [(b, email, "member"), (c, other, "admin")]:
+            a.get_by_label("Email").fill(address)
+            a.locator("select[name=role]").select_option(role)
+            btn(a, "Create invitation")
+            invite = code(address, "invitation")
+            expect(a.locator("code")).to_have_text(invite)
+            page.get_by_label("Invitation code").fill(invite)
+            btn(page, "Join workspace")
+            page.get_by_role("heading", name="Project requests").wait_for()
+        btn(a, "Workflows")
+        a.get_by_label("Two-step threshold").fill("500")
+        btn(a, "Publish policy")
+        a.get_by_text("Policy published").wait_for()
+
+        for title, budget, why in [
+            (
+                "Research library",
+                120,
+                "Organize customer interviews and usability notes.",
+            ),
+            (
+                "Accessibility review",
+                380,
+                "Test keyboard navigation across the checkout flow.",
+            ),
+            (
+                "Analytics refresh",
+                1800,
+                "Replace manual weekly exports with a retention dashboard.",
+            ),
+        ]:
+            btn(b, "New request")
+            b.get_by_label("Project title").fill(title)
+            b.get_by_label("Budget (USD)").fill(str(budget))
+            b.get_by_label("Why is this needed?").fill(why)
+            btn(b, "Submit request")
+            b.get_by_role("heading", name=title).wait_for()
+        refresh(c)
+        c.get_by_label("Filter requests").select_option("Needs my review")
+
+        def approve(page, title):
+            page.locator("article").filter(has_text=title).get_by_role(
+                "button", name="Approve"
+            ).click()
+            btn(page, "Confirm approval")
+            page.get_by_text("Decision recorded").wait_for()
+
+        approve(c, "Analytics refresh")
+        btn(a, "Requests")
+        refresh(a)
+        a.get_by_text("Step 2 of 2", exact=False).wait_for()
+        approve(a, "Research library")
+        audit(a, "desktop-c")
+        approve(a, "Analytics refresh")
+        refresh(b)
+        expect(b.locator(".approved")).to_have_count(2)
+
+        audit(b, "mobile-c")
+        btn(b, "Menu")
+        b.get_by_role("button", name=re.compile("Notifications")).click()
+        btn(b, "Mark all read")
+        b.get_by_text("Notifications marked as read").wait_for()
+        b.get_by_label("Email updates and reminders").uncheck()
+        b.get_by_text("Email preference saved").wait_for()
+        expect(b.get_by_label("Email updates and reminders")).not_to_be_checked()
+        audit(b, "notices-c")
+        btn(b, "Menu")
+        btn(b, "Sign out")
+        btn(b, "Forgot password?")
+        b.get_by_label("Email").fill(email)
+        btn(b, "Send reset code")
+        b.get_by_label("Security code").fill(code(email, "reset"))
+        b.get_by_label("Password").fill("new-password-example")
+        btn(b, "Reset password")
+        b.get_by_label("Email").fill(email)
+        b.get_by_label("Password").fill("new-password-example")
+        btn(b, "Sign in")
+        b.locator(".approved").first.wait_for()
+        browser.close()
+        assert not errors, errors
+        print("Browser workflow passed")
+finally:
+    server.terminate()
+    server.wait()
