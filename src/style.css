@@ -1,27 +1,31 @@
+@import "@fontsource/anton/latin-400.css";
+@import "@fontsource/barlow-condensed/latin-600.css";
 @import "@fontsource-variable/manrope";
 @import "@fontsource/ibm-plex-mono/500.css";
 * {
   box-sizing: border-box;
 }
 :root {
-  --page: #f5f7fc;
-  --paper: white;
-  --ink: #111d39;
-  --muted: #53617b;
-  --accent: #214def;
-  --hover: #163bc7;
-  --tint: #eaf0ff;
-  --soft: #f7f9fd;
-  --line: #dfe5ef;
-  --outline: #bcc8dc;
+  --display: Anton, Impact, sans-serif;
+  --label: "Barlow Condensed", sans-serif;
+  --page: #f2ecd9;
+  --paper: #fff9e9;
+  --ink: #102f38;
+  --muted: #465c5b;
+  --accent: #ad2d13;
+  --hover: #852312;
+  --tint: #f6e2c8;
+  --soft: #f5efdb;
+  --line: #b8b8a2;
+  --outline: #808978;
   --green: #007860;
   --red: #b83351;
   --gold: #935207;
   --mint: #def8ed;
   --rose: #ffebef;
   --sand: #fff1d8;
-  --wash: #dce7ff;
-  --shadow: 0 6px 22px #10256708;
+  --wash: #e7d5ae;
+  --shadow: none;
   font:
     15px/1.55 "Manrope Variable",
     sans-serif;
@@ -32,23 +36,23 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0d1220;
-  --paper: #161e31;
-  --ink: #f2f5ff;
-  --muted: #b2bdd5;
-  --accent: #9ab4ff;
-  --hover: #c1d2ff;
-  --tint: #233762;
-  --soft: #19243c;
-  --line: #303c57;
-  --outline: #4b5e80;
+  --page: #091e24;
+  --paper: #102d34;
+  --ink: #fff1d3;
+  --muted: #c1cec5;
+  --accent: #ff9774;
+  --hover: #ffc09c;
+  --tint: #343732;
+  --soft: #19383f;
+  --line: #486060;
+  --outline: #7e9590;
   --green: #6ce3bf;
   --red: #ff98a9;
   --gold: #ffd396;
   --mint: #103d36;
   --rose: #4d2637;
   --sand: #443324;
-  --wash: #1b3260;
+  --wash: #293e40;
   --shadow: none;
 }
 body {
@@ -184,7 +188,7 @@ button:disabled {
   border-color: transparent;
 }
 button svg,
-svg:not(.blueprint) {
+svg {
   width: 18px;
   height: 18px;
   flex: none;
@@ -230,7 +234,7 @@ article small,
   font-size: 22px;
   letter-spacing: -0.038em;
 }
-.brand svg:not(.blueprint) {
+.brand svg {
   height: 33px;
   width: 32px;
   color: var(--accent);
@@ -405,7 +409,7 @@ footer .quiet {
   font-size: 14px;
   color: var(--muted);
 }
-.overview .blueprint {
+.overview .express {
   position: absolute;
   z-index: -1;
   right: -1%;
@@ -442,7 +446,7 @@ footer .quiet {
 .mix div:nth-child(2) span:before {
   background: var(--red);
 }
-.mix svg:not(.blueprint) {
+.mix svg {
   display: block;
   width: 100%;
   height: auto;
@@ -579,7 +583,7 @@ footer .quiet {
   border-radius: 30px;
   text-transform: capitalize;
 }
-.state svg:not(.blueprint) {
+.state svg {
   height: 15px;
   width: 15px;
 }
@@ -617,7 +621,7 @@ footer .quiet {
 .empty > * {
   margin: 8px auto;
 }
-.empty svg:not(.blueprint) {
+.empty svg {
   width: 40px;
   height: 40px;
   color: var(--accent);
@@ -797,95 +801,6 @@ dialog .line {
   margin-left: auto;
   text-transform: capitalize;
 }
-.landing {
-  background: var(--paper);
-  min-height: 100dvh;
-}
-.landing > header,
-.landing > footer,
-.hero,
-#example {
-  max-width: 1340px;
-  width: 90%;
-  margin: auto;
-}
-.landing > header,
-.hero {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.landing > header {
-  height: 90px;
-  border-bottom: 1px solid var(--line);
-}
-.hero {
-  min-height: 560px;
-  padding: 60px 0;
-  gap: 8px;
-}
-.hero > div:first-child {
-  flex: 1;
-  position: relative;
-  z-index: 1;
-}
-.hero h1,
-.intro h1 {
-  font-size: clamp(44px, 5.65vw, 84px);
-  line-height: 1.06;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-}
-.hero h1 em {
-  font-style: normal;
-  color: var(--accent);
-}
-.hero p {
-  font-size: clamp(16px, 1.35vw, 20px);
-  margin: 24px 0 30px;
-  max-width: 48ch;
-}
-.hero .eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--accent);
-  margin-bottom: 23px;
-}
-.hero .eyebrow span {
-  width: 22px;
-  height: 3px;
-  background: var(--accent);
-}
-.hero .line {
-  justify-content: flex-start;
-  gap: 24px;
-}
-.hero .primary {
-  padding: 14px 22px;
-}
-.hero a {
-  text-decoration: none;
-}
-.heroArt {
-  width: 47%;
-  color: var(--accent);
-  position: relative;
-  background: radial-gradient(ellipse, var(--wash), transparent 70%);
-}
-.blueprint {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-#example {
-  padding: 42px 0 80px;
-  border-top: 1px solid var(--line);
-}
-#example h2:not(article h2) {
-  font-size: 32px;
-  margin-top: 6px;
-}
 #example > .overview {
   display: none;
 }
@@ -910,7 +825,7 @@ dialog .line {
   justify-content: space-between;
   padding: 6% 8%;
 }
-.intro .blueprint {
+.intro .express {
   width: 80%;
   align-self: center;
   color: var(--accent);
@@ -956,15 +871,6 @@ hr {
       opacity: 0.5;
     }
   }
-  .heroArt .blueprint {
-    animation: arrive 0.65s ease-out;
-  }
-  @keyframes arrive {
-    from {
-      transform: translateY(12px);
-      opacity: 0.6;
-    }
-  }
 }
 @media (max-width: 1140px) {
   .shell {
@@ -988,7 +894,7 @@ hr {
     gap: 26px;
     padding-inline: 24px;
   }
-  .overview .blueprint {
+  .overview .express {
     width: 32%;
   }
   .tools {
@@ -1019,54 +925,16 @@ hr {
   aside:not(.expanded) :is(select, nav, footer) {
     display: none;
   }
-  .hero {
-    min-height: 440px;
-  }
-  .hero h1 {
-    font-size: 5.65vw;
-  }
 }
 @media (max-width: 760px) {
-  .hero,
   .gate {
     display: block;
-  }
-  .hero {
-    padding: 35px 0 18px;
-  }
-  .hero h1 {
-    font-size: clamp(36px, 10.8vw, 64px);
-  }
-  .heroArt {
-    width: min(100%, 420px);
-    margin: 12px auto 0;
-  }
-  .hero p {
-    margin: 18px 0;
-  }
-  .hero .eyebrow {
-    margin-bottom: 16px;
-  }
-  .landing > header {
-    height: auto;
-    padding: 16px 0;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .landing > header .line {
-    gap: 3px;
-  }
-  .landing > header button {
-    padding: 7px 9px;
-  }
-  .landing > header .primary {
-    display: none;
   }
   .intro {
     padding: 20px 6%;
     gap: 14px;
   }
-  .intro .blueprint,
+  .intro .express,
   .intro p {
     display: none;
   }
@@ -1091,7 +959,7 @@ hr {
     min-height: 0;
     margin-bottom: 18px;
   }
-  .overview .blueprint {
+  .overview .express {
     width: 46%;
     right: -4%;
     top: 6px;
@@ -1118,7 +986,7 @@ hr {
     font-size: 13px;
     gap: 6px;
   }
-  .mix svg:not(.blueprint) {
+  .mix svg {
     margin: 0;
   }
   .listHead {
@@ -1189,7 +1057,7 @@ hr {
   .brand {
     font-size: 17px;
   }
-  .brand svg:not(.blueprint) {
+  .brand svg {
     width: 25px;
   }
   .filters select {
@@ -1201,11 +1069,5 @@ hr {
   }
   .mix {
     gap: 11px;
-  }
-  .hero .line {
-    gap: 16px;
-  }
-  .hero .primary {
-    padding: 12px 14px;
   }
 }

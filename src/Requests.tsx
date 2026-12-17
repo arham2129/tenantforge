@@ -11,7 +11,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { Workspace } from "./api";
-import { Blueprint } from "./Identity";
+import { Express } from "./Identity";
 type Project = Workspace["projects"][number];
 export const money = (v: number) =>
   new Intl.NumberFormat("en-US", {
@@ -103,7 +103,7 @@ export function Overview({ projects }: { projects: Project[] }) {
           )}
         </svg>
       </div>
-      <Blueprint />
+      <Express />
     </section>
   );
 }

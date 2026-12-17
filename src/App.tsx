@@ -3,7 +3,7 @@ import { LogOut, ArrowLeft } from "lucide-react";
 import { api, Profile } from "./api";
 import Board from "./Board";
 
-import { Brand, Blueprint, Theme } from "./Identity";
+import { Brand, Express, Theme } from "./Identity";
 import Landing from "./Landing";
 export default function App() {
   const [me, set] = useState<Profile>(),
@@ -126,7 +126,7 @@ export default function App() {
           <Brand />
           <Theme />
         </div>
-        <Blueprint />
+        <Express />
         <div>
           <h1>{me ? "Find your team." : "A clear path to approval."}</h1>
           <p>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowRight, ArrowUpRight, RotateCcw } from "lucide-react";
-import { Brand, Blueprint, Theme } from "./Identity";
+import { Brand, Express, Theme } from "./Identity";
 import { Requests } from "./Requests";
 import { Workspace } from "./api";
 const sample: Workspace["projects"] = [
@@ -18,7 +18,7 @@ const sample: Workspace["projects"] = [
   {
     title: "Research sprint",
     name: "Nora Hall",
-    budget: 4800,
+    budget: 6800,
     status: "pending",
     steps: 2,
     stage: 1,
@@ -37,7 +37,7 @@ const sample: Workspace["projects"] = [
   {
     title: "New hire equipment",
     name: "Sam Ellis",
-    budget: 3200,
+    budget: 6200,
     status: "approved",
     steps: 2,
     stage: 2,
@@ -62,10 +62,40 @@ const sample: Workspace["projects"] = [
 export default function Landing({ enter }: { enter: (m: string) => void }) {
   const [projects, set] = useState(sample),
     [message, say] = useState("");
+  const [large, route] = useState(true);
+  const [revision, reset] = useState(0);
+  function restart(two: boolean) {
+    route(two);
+    set(
+      sample.map((p, i) =>
+        i
+          ? p
+          : two
+            ? p
+            : {
+                ...p,
+                budget: 2400,
+                steps: 1,
+                stage: 1,
+                first_reviewer: null,
+                decisions: [],
+              },
+      ),
+    );
+    reset((v) => v + 1);
+    say("");
+  }
   return (
     <main className="landing">
       <header>
         <Brand />
+        <div className="directory">
+          <a href="#routing">How it works</a>
+          <a href="#example">Demo workspace</a>
+          <a href="https://github.com/arham2129/tenantforge">
+            GitHub <ArrowUpRight />
+          </a>
+        </div>
         <div className="line">
           <Theme />
           <button className="quiet" onClick={() => enter("login")}>
@@ -77,30 +107,66 @@ export default function Landing({ enter }: { enter: (m: string) => void }) {
         </div>
       </header>
       <section className="hero">
-        <div>
-          <div className="eyebrow">
-            <span />
-            Project approvals
-          </div>
+        <Express />
+        <div className="dispatch">
+          <div className="kicker">Project approvals</div>
           <h1>
-            Every budget.
+            Budgets
             <br />
-            <em>A clear decision.</em>
+            <em>on track.</em>
           </h1>
           <p>
-            Route requests by amount, see who reviews next, and keep a record of
-            every decision across your workspaces.
+            Route requests by amount, see who reviews next and keep a record of
+            every decision.
           </p>
           <div className="line">
             <button className="primary" onClick={() => enter("register")}>
               Get started <ArrowRight />
             </button>
-            <a href="#example">Try a review ↓</a>
+            <a href="#example">
+              Try a review <ArrowRight />
+            </a>
           </div>
         </div>
-        <div className="heroArt">
-          <Blueprint />
+      </section>
+      <section id="routing" aria-label="Sample approval routes">
+        <div>
+          <span className="eyebrow">Sample policy · $5,000 threshold</span>
+          <h2>Choose a budget</h2>
+          <div className="fares">
+            {[false, true].map((two) => (
+              <button
+                key={String(two)}
+                aria-pressed={two === large}
+                onClick={() => restart(two)}
+              >
+                {two ? "$12,400" : "$2,400"}
+              </button>
+            ))}
+          </div>
         </div>
+        <div className="pathway" aria-live="polite">
+          <span className="eyebrow">
+            {large ? "Two-step approval" : "Single approval"}
+          </span>
+          <ol data-recorded={projects[0].status !== "pending"}>
+            <li>Submitted</li>
+            {large && <li>Admin review</li>}
+            <li>{large ? "Owner review" : "Admin or owner"}</li>
+            <li>
+              {projects[0].status === "pending"
+                ? "Recorded"
+                : projects[0].status}
+            </li>
+          </ol>
+        </div>
+        <a className="ticket" href="#example">
+          <span className="eyebrow">Demo request · TF-148</span>
+          <strong>
+            Platform migration <ArrowRight />
+          </strong>
+          <i aria-hidden="true" />
+        </a>
       </section>
       <section id="example">
         <div className="line">
@@ -110,7 +176,7 @@ export default function Landing({ enter }: { enter: (m: string) => void }) {
           </div>
           <button
             onClick={() => {
-              set(sample);
+              restart(large);
               say("Demo reset");
             }}
           >
@@ -119,15 +185,20 @@ export default function Landing({ enter }: { enter: (m: string) => void }) {
           </button>
         </div>
         <p>
-          Open Platform migration to make the final decision. Changes stay in
-          this preview.
+          {projects[0].status === "pending"
+            ? "Open Platform migration to make the final decision."
+            : "Reset the demo to try another decision."}{" "}
+          Changes stay in this preview.
         </p>
         <div role="status">{message}</div>
         <Requests
+          key={revision}
           projects={projects}
           reviewer
           busy={false}
-          eligible={(p) => p.stage === 2 && p.status === "pending"}
+          eligible={(p) =>
+            (p.stage === 2 || p.steps === 1) && p.status === "pending"
+          }
           decide={(verb, id) => {
             set(
               projects.map((p) =>
