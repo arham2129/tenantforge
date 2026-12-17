@@ -28,7 +28,13 @@ export default function App() {
   async function load(id?: number) {
     const p = await api<Profile>("me");
     set(p);
-    select(id ?? p.organizations[0]?.id ?? 0);
+    const preferred = Number(new URLSearchParams(location.search).get("org"));
+    select(
+      id ??
+        p.organizations.find((o) => o.id === preferred)?.id ??
+        p.organizations[0]?.id ??
+        0,
+    );
   }
   useEffect(() => {
     load()

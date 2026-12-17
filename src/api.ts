@@ -47,7 +47,7 @@ export async function api<T>(
       body: JSON.stringify(body),
     },
   );
-  if ([401, 403].includes(response.status) && user && path === "workspace")
+  if (response.status === 401 && user && path === "workspace")
     window.location.reload();
   const data = await response.json();
   if (!response.ok)

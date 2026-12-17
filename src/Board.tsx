@@ -1,3 +1,5 @@
+import Admin from "./Admin";
+import { CreditCard, Settings } from "lucide-react";
 import { useState, useEffect, useRef, ReactNode, FormEvent } from "react";
 import {
   Inbox,
@@ -33,7 +35,12 @@ export default function Board({
   select: (n: number) => void;
   footer: ReactNode;
 }) {
-  const [page, show] = useState("Requests"),
+  const [page, show] = useState(
+      new URLSearchParams(location.search).has("billing") &&
+        user.role === "owner"
+        ? "Billing"
+        : "Requests",
+    ),
     [data, set] = useState<Workspace>(),
     [busy, lock] = useState(false),
     [error, fail] = useState(""),
@@ -123,6 +130,12 @@ export default function Board({
     ["Workflows", GitBranch],
     ["Team", Users],
     ["Activity", History],
+    ...(owner
+      ? ([
+          ["Billing", CreditCard],
+          ["Operations", Settings],
+        ] as const)
+      : []),
   ] as const;
   const alert = error && <p role="alert">{error}</p>;
   return (
@@ -211,6 +224,9 @@ export default function Board({
         </div>
         <div role="status">{msg}</div>
         {!modal && alert}
+        {owner && (page === "Billing" || page === "Operations") && (
+          <Admin key={page + String(busy)} user={user} page={page} />
+        )}
         {page === "Requests" && (
           <>
             <div className="tools">

@@ -5,6 +5,12 @@ from settings import url
 
 os.environ["TF_TEST"] = "1"
 assert url().endswith("/tenantforge_test")
+import socket, urllib.request
+
+with socket.socket() as sock:
+    sock.bind(("127.0.0.1", 0))
+    os.environ["TF_PORT"] = str(sock.getsockname()[1])
+origin = "http://127.0.0.1:" + os.environ["TF_PORT"]
 server = subprocess.Popen([sys.executable, "run.py"], stdout=subprocess.DEVNULL)
 errors = []
 
@@ -25,6 +31,9 @@ def code(email, kind):
 
 def btn(page, text):
     page.get_by_role("button", name=text, exact=True).click()
+    page.wait_for_timeout(200)
+    if page.locator("[role=alert]").count():
+        print(page.locator("[role=alert]").all_text_contents(), flush=True)
 
 
 def audit(page, view):
@@ -46,16 +55,27 @@ def refresh(page):
 
 
 try:
-    time.sleep(3)
+    for _ in range(60):
+        try:
+            with urllib.request.urlopen(origin + "/api/ready", timeout=1) as response:
+                if response.status == 200:
+                    break
+        except OSError:
+            time.sleep(0.3)
+    else:
+        raise RuntimeError("API did not start")
     assert server.poll() is None
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel="chrome")
+        browser = pw.chromium.launch(channel="chrome", args=["--no-proxy-server"])
 
         def create(name, width):
             page = browser.new_page(viewport={"width": width, "height": 850})
-            page.on("pageerror", lambda e: errors.append(str(e)))
-            page.set_default_timeout(6000)
-            page.goto("http://127.0.0.1:8000")
+            page.on("response", lambda r: print(r.status, r.url, flush=True))
+            page.on(
+                "pageerror", lambda e: (print(e, flush=True), errors.append(str(e)))
+            )
+            page.set_default_timeout(20000)
+            page.goto(origin)
             if name == "Maya Chen":
                 audit(page, "login")
             btn(page, "Create account")
@@ -82,7 +102,11 @@ try:
             invite = code(address, "invitation")
             expect(a.locator("code")).to_have_text(invite)
             page.get_by_label("Invitation code").fill(invite)
-            btn(page, "Join workspace")
+            with page.expect_response(
+                lambda r: r.url.endswith("/invitations/accept")
+            ) as response:
+                btn(page, "Join workspace")
+            assert response.value.ok, response.value.text()
             page.get_by_role("heading", name="Project requests").wait_for()
         btn(a, "Workflows")
         a.get_by_label("Two-step threshold").fill("500")
@@ -129,6 +153,19 @@ try:
         approve(a, "Research library")
         audit(a, "desktop-c")
         approve(a, "Analytics refresh")
+        btn(a, "Billing")
+        a.get_by_text("Free plan").wait_for()
+        audit(a, "billing")
+        btn(a, "Operations")
+        a.get_by_label("Keep notifications for").select_option("30")
+        btn(a, "Save settings")
+        a.get_by_text("Workspace settings saved").wait_for()
+        audit(a, "operations")
+        with a.expect_download() as download:
+            a.get_by_text("Download audit CSV").click()
+        assert "submitted" in Path(download.value.path()).read_text()
+        a.set_viewport_size({"width": 375, "height": 830})
+        audit(a, "operations-mobile")
         refresh(b)
         expect(b.locator(".approved")).to_have_count(2)
 
@@ -151,7 +188,9 @@ try:
         btn(b, "Reset password")
         b.get_by_label("Email").fill(email)
         b.get_by_label("Password").fill("new-password-example")
-        btn(b, "Sign in")
+        with b.expect_response(lambda r: r.url.endswith("/auth/login")) as login:
+            btn(b, "Sign in")
+        assert login.value.ok, login.value.text()
         b.locator(".approved").first.wait_for()
         browser.close()
         assert not errors, errors
