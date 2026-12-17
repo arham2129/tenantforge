@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, EmailStr, ConfigDict
 from sqlalchemy import create_engine, text
 from settings import url
+import billing
 
 engine = create_engine(url(), pool_pre_ping=True)
 from reviews import notify, route, reviewers
@@ -23,6 +24,7 @@ cookie = "tf_session"
 async def protect(request: Request, call_next):
     if (
         request.method not in ("GET", "HEAD")
+        and request.url.path != "/api/webhooks/stripe"
         and request.headers.get("x-tenantforge") != "1"
     ):
         return JSONResponse({"detail": "Missing request header"}, 403)
@@ -69,7 +71,7 @@ def session(req, org=None, roles=None):
     with engine.begin() as db:
         user = one(
             db,
-            "select u.id,email,name from users u join sessions s on s.user_id=u.id where digest=:d and expires>now() and u.verified",
+            "select u.id,email,name,u.issuer from users u join sessions s on s.user_id=u.id where digest=:d and expires>now() and u.verified",
             d=digest(req.cookies.get(cookie, "")),
         )
         require(user, 401, "Sign in again")
@@ -83,6 +85,11 @@ def session(req, org=None, roles=None):
                 u=user.id,
             )
             require(membership and (not roles or membership.role in roles))
+            require(
+                not billing.account(db, org).sso or (issuer and user.issuer == issuer),
+                403,
+                "SSO required",
+            )
 
         yield db, user
 
@@ -433,6 +440,7 @@ def create(body: Org, req: Request):
         scope(db, oid)
         query(db, "insert into organizations values(:o,:n)", o=oid, n=body.name.strip())
         query(db, "insert into memberships values(:o,:u,'owner',true)", o=oid, u=u.id)
+        query(db, "insert into accounts(org_id) values(:o)", o=oid)
         audit(db, oid, u.id, "created the workspace")
         return {"id": oid}
 
@@ -521,6 +529,12 @@ def accept(body: Code, req: Request):
         )
         require(inv, 404, "Invalid invitation")
         scope(db, inv.org_id)
+        billing.reserve(db, inv.org_id, u.id)
+        require(
+            not billing.account(db, inv.org_id).sso or (issuer and u.issuer == issuer),
+            403,
+            "SSO required",
+        )
         require(
             query(
                 db,
@@ -549,6 +563,8 @@ def accept(body: Code, req: Request):
 def change(org: int, uid: int, body: Change, req: Request):
     with session(req, org, ["owner"]) as (db, u):
         require(uid != u.id)
+        if body.role != "disabled":
+            billing.reserve(db, org, uid)
         require(
             query(
                 db,
@@ -653,6 +669,7 @@ def submit(org: int, body: Project, req: Request):
             s=steps,
             w=policy.id if policy else None,
         )
+        billing.meter(db, org)
         audit(db, org, u.id, "submitted", p.id)
         route(db, p)
         return {"id": p.id}
@@ -692,3 +709,6 @@ def decide(org: int, pid: int, body: Decision, req: Request):
         audit(db, org, u.id, body.status, pid)
         notify(db, p, p.creator_id, "Your request was " + body.status + ".")
         return body
+
+
+billing.install(app, base, session, engine, audit, issuer)

@@ -99,18 +99,48 @@ def dispatch(engine):
         return True
 
 
+def expire(engine):
+    with engine.begin() as db:
+        db.execute(text("select set_config('tf.cleanup','yes',true)"))
+        for org in db.execute(text("select org_id from accounts")).scalars().all():
+            db.execute(text("select set_config('tf.org',:o,true)"), dict(o=str(org)))
+            db.execute(
+                text(
+                    "delete from notices where org_id=:o and created_at<now()-interval '1 day'*(select retention from accounts where org_id=:o)"
+                ),
+                dict(o=org),
+            )
+        db.execute(text("delete from sessions where expires<now()"))
+        db.execute(text("delete from auth_codes where expires<now()"))
+        pending, failed = db.execute(
+            text(
+                "select count(*),count(*) filter(where attempts>=6) from mail where available<=now()"
+            )
+        ).one()
+        logging.info("mail_due=%s mail_failed=%s", pending, failed)
+        if failed or pending > 100:
+            logging.warning("QUEUE_ALARM pending=%s failed=%s", pending, failed)
+
+
 def lifespan_for(engine):
     @asynccontextmanager
     async def lifespan(app):
         async def worker():
+            due = 0
             while True:
                 try:
+                    if asyncio.get_running_loop().time() >= due:
+                        due = asyncio.get_running_loop().time() + 300
+                        await asyncio.to_thread(expire, engine)
                     if await asyncio.to_thread(dispatch, engine):
                         continue
                 except Exception:
                     logging.exception("Outbox unavailable")
                 await asyncio.sleep(1)
 
+        if os.getenv("TF_API_ONLY") == "1":
+            yield
+            return
         task = asyncio.create_task(worker())
         try:
             yield
