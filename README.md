@@ -4,6 +4,8 @@
 
 TenantForge helps teams approve project budgets across separate workspaces. Each request keeps the review rules that applied when it was submitted, so a policy change never moves the goalposts for an in-flight decision.
 
+[Watch the 18-second dashboard walkthrough](docs/tour.mp4) · Captioned MP4 using project screenshots
+
 ![TenantForge railway poster for project approvals](docs/social-preview.jpg)
 
 ![Owner queue with a two-stage review and a completed request](docs/requests.png)
